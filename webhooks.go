@@ -14,6 +14,7 @@ import (
 // Event types.
 const (
 	EventRunRunning      = "run.running"
+	EventRunFinishing    = "run.finishing"
 	EventRunMaintenance  = "run.maintenance"
 	EventRunSucceeded    = "run.succeeded"
 	EventRunFailed       = "run.failed"

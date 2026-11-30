@@ -55,7 +55,9 @@ type Run struct {
 	StartedAt         *time.Time `json:"started_at,omitempty"`
 	// ReadyAt is when setup finished and commands began.
 	ReadyAt *time.Time `json:"ready_at,omitempty"`
-	EndedAt *time.Time `json:"ended_at,omitempty"`
+	// FinishingAt is when the run began finishing and stopped accepting new commands.
+	FinishingAt *time.Time `json:"finishing_at,omitempty"`
+	EndedAt     *time.Time `json:"ended_at,omitempty"`
 	// Failure is input, incomplete, timeout, provider, infrastructure,
 	// setup, suspended, credit or maintenance; Detail says more.
 	Failure string `json:"failure,omitempty"`
