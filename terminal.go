@@ -16,6 +16,11 @@ const (
 	FrameExit   = byte(4) // shell exit status, one big-endian int32, relay to caller
 )
 
+// TerminalRequest optionally selects the Linux user inside the VM (default "jinn").
+type TerminalRequest struct {
+	User string `json:"user,omitempty"`
+}
+
 // TerminalTicket is a single-use short-lived ticket for opening a WebSocket
 // terminal session through ssh.usejinn.com.
 type TerminalTicket struct {
@@ -29,16 +34,34 @@ func (t TerminalTicket) URL(rows, cols int) string {
 	return t.RelayURL + "?" + q.Encode()
 }
 
-// OpenTerminal requests a single-use WebSocket terminal ticket for a running run.
+// OpenTerminal requests a single-use WebSocket terminal ticket for a running run (default user jinn).
 func (c *Client) OpenTerminal(ctx context.Context, run string) (TerminalTicket, error) {
-	var t TerminalTicket
-	return t, c.do(ctx, "POST", "/v1/runs/"+url.PathEscape(run)+"/terminal", nil, &t)
+	return c.OpenTerminalWith(ctx, run, TerminalRequest{})
 }
 
-// OpenMachineTerminal requests a single-use WebSocket terminal ticket for a running machine.
-func (c *Client) OpenMachineTerminal(ctx context.Context, machine string) (TerminalTicket, error) {
+// OpenTerminalWith requests a single-use WebSocket terminal ticket for a running run with options.
+func (c *Client) OpenTerminalWith(ctx context.Context, run string, req TerminalRequest) (TerminalTicket, error) {
+	var body any
+	if req != (TerminalRequest{}) {
+		body = req
+	}
 	var t TerminalTicket
-	return t, c.do(ctx, "POST", "/v1/machines/"+url.PathEscape(machine)+"/terminal", nil, &t)
+	return t, c.do(ctx, "POST", "/v1/runs/"+url.PathEscape(run)+"/terminal", body, &t)
+}
+
+// OpenMachineTerminal requests a single-use WebSocket terminal ticket for a running machine (default user jinn).
+func (c *Client) OpenMachineTerminal(ctx context.Context, machine string) (TerminalTicket, error) {
+	return c.OpenMachineTerminalWith(ctx, machine, TerminalRequest{})
+}
+
+// OpenMachineTerminalWith requests a single-use WebSocket terminal ticket for a running machine with options.
+func (c *Client) OpenMachineTerminalWith(ctx context.Context, machine string, req TerminalRequest) (TerminalTicket, error) {
+	var body any
+	if req != (TerminalRequest{}) {
+		body = req
+	}
+	var t TerminalTicket
+	return t, c.do(ctx, "POST", "/v1/machines/"+url.PathEscape(machine)+"/terminal", body, &t)
 }
 
 // EncodeTerminalFrame encodes one plain binary terminal frame ([kind][data]).

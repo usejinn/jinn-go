@@ -140,7 +140,7 @@ _, err = c.HeartbeatMachine(ctx, m.ID, jinn.MachineHeartbeatRequest{LeaseID: "tu
 | `CommandOutput(ctx, run, id, after, wait)` | What a bash command has written so far. |
 | `CancelCommand(ctx, run, id)` | Cancel a command. |
 | `Exec`, `Put`, `Get`, `Finish` | Send a command of that kind and wait for its result. |
-| `OpenTerminal(ctx, run)` / `OpenMachineTerminal(ctx, machine)` | Request a single-use 30-second WebSocket terminal ticket (`ticket.URL(rows, cols)`, `EncodeTerminalFrame`, `EncodeResizeFrame`, `DecodeTerminalFrame`). |
+| `OpenTerminal(ctx, run)` / `OpenTerminalWith(ctx, run, req)` / `OpenMachineTerminal(ctx, machine)` / `OpenMachineTerminalWith(ctx, machine, req)` | Request a single-use 60-second WebSocket terminal ticket (default user `jinn`; `req.User` overrides) (`ticket.URL(rows, cols)`, `EncodeTerminalFrame`, `EncodeResizeFrame`, `DecodeTerminalFrame`). |
 | `Images(ctx)` / `Image(ctx, id)` / `DeleteImage(ctx, id)` | The account's images and Jinn's bases. |
 | `Tools(ctx)` | The standard tools' schemas. |
 | `Upload(ctx, data)` / `UploadFolder(ctx, dir)` | Upload a file, or a folder as a `.tar.gz`. Returns a `file_…` id. |
