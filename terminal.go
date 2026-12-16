@@ -64,6 +64,48 @@ func (c *Client) OpenMachineTerminalWith(ctx context.Context, machine string, re
 	return t, c.do(ctx, "POST", "/v1/machines/"+url.PathEscape(machine)+"/terminal", body, &t)
 }
 
+// FilesRequest optionally selects the Linux user inside the VM (default "jinn").
+type FilesRequest struct {
+	User string `json:"user,omitempty"`
+}
+
+// FilesTicket is a single-use short-lived ticket for opening a direct SFTP-backed
+// files session through ssh.usejinn.com.
+type FilesTicket struct {
+	Ticket   string `json:"ticket"`
+	RelayURL string `json:"relay_url"`
+}
+
+// OpenFiles requests a single-use files ticket for an active run (default user jinn).
+func (c *Client) OpenFiles(ctx context.Context, run string) (FilesTicket, error) {
+	return c.OpenFilesWith(ctx, run, FilesRequest{})
+}
+
+// OpenFilesWith requests a single-use files ticket for an active run with options.
+func (c *Client) OpenFilesWith(ctx context.Context, run string, req FilesRequest) (FilesTicket, error) {
+	var body any
+	if req != (FilesRequest{}) {
+		body = req
+	}
+	var t FilesTicket
+	return t, c.do(ctx, "POST", "/v1/runs/"+url.PathEscape(run)+"/files", body, &t)
+}
+
+// OpenMachineFiles requests a single-use files ticket for a running machine (default user jinn).
+func (c *Client) OpenMachineFiles(ctx context.Context, machine string) (FilesTicket, error) {
+	return c.OpenMachineFilesWith(ctx, machine, FilesRequest{})
+}
+
+// OpenMachineFilesWith requests a single-use files ticket for a running machine with options.
+func (c *Client) OpenMachineFilesWith(ctx context.Context, machine string, req FilesRequest) (FilesTicket, error) {
+	var body any
+	if req != (FilesRequest{}) {
+		body = req
+	}
+	var t FilesTicket
+	return t, c.do(ctx, "POST", "/v1/machines/"+url.PathEscape(machine)+"/files", body, &t)
+}
+
 // EncodeTerminalFrame encodes one plain binary terminal frame ([kind][data]).
 func EncodeTerminalFrame(kind byte, data []byte) []byte {
 	f := make([]byte, 1+len(data))
