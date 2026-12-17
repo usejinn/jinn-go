@@ -178,9 +178,12 @@ func TestLogReadsItsPartsTogether(t *testing.T) {
 // sorts between the two already read. The second call reads only the new
 // parts, whatever their place in the list.
 func TestLogSinceReadsEachPartOnce(t *testing.T) {
+	var mu sync.Mutex
 	listed := []string{"0001-host", "0003-agent"}
 	reads := map[string]int{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
 		if r.URL.Path == "/v1/runs/run_1/log" {
 			var urls []string
 			for _, p := range listed {
@@ -201,11 +204,15 @@ func TestLogSinceReadsEachPartOnce(t *testing.T) {
 	if err != nil || len(first) != 2 {
 		t.Fatalf("first: %d events, %v", len(first), err)
 	}
+	mu.Lock()
 	listed = []string{"0001-host", "0002-host", "0003-agent", "0004-agent"}
+	mu.Unlock()
 	second, err := c.LogSince(context.Background(), "run_1", read)
 	if err != nil || len(second) != 2 || second[0].Kind != "0002-host" || second[1].Kind != "0004-agent" {
 		t.Fatalf("second: %+v, %v", second, err)
 	}
+	mu.Lock()
+	defer mu.Unlock()
 	for name, n := range reads {
 		if n != 1 {
 			t.Fatalf("%s was read %d times", name, n)

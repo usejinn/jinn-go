@@ -140,6 +140,8 @@ type Definition struct {
 	// when Jinn stops it.
 	OutputImage bool   `json:"output_image,omitempty"`
 	Agent       *Agent `json:"agent,omitempty"`
+	// ExternalReference is what the caller calls this published version.
+	ExternalReference string `json:"external_reference,omitempty"`
 }
 
 // Agent is Jinn's agent: a model with tools, working until it calls
@@ -190,9 +192,8 @@ type Version struct {
 	Function string `json:"function"`
 	Version  int    `json:"version"`
 	Definition
-	ExternalReference string    `json:"external_reference,omitempty"`
-	CreatedAt         time.Time `json:"created_at"`
-	CreatedBy         string    `json:"created_by"`
+	CreatedAt time.Time `json:"created_at"`
+	CreatedBy string    `json:"created_by"`
 }
 
 // Function is a function's name and its latest version number.

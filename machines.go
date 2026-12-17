@@ -3,6 +3,7 @@ package jinn
 import (
 	"context"
 	"net/url"
+	"slices"
 	"time"
 )
 
@@ -144,4 +145,27 @@ func (c *Client) SnapshotMachine(ctx context.Context, id string) (Image, error) 
 func (c *Client) HeartbeatMachine(ctx context.Context, id string, req MachineHeartbeatRequest) (Machine, error) {
 	var m Machine
 	return m, c.do(ctx, "POST", "/v1/machines/"+url.PathEscape(id)+"/heartbeat", req, &m)
+}
+
+// WaitMachine polls a machine every two seconds until its state matches one of
+// states, or until it settles (not starting or stopping) when states is empty.
+func (c *Client) WaitMachine(ctx context.Context, id string, states ...string) (Machine, error) {
+	for {
+		m, err := c.Machine(ctx, id)
+		if err != nil {
+			return m, err
+		}
+		if len(states) == 0 {
+			if m.State != "starting" && m.State != "stopping" {
+				return m, nil
+			}
+		} else if slices.Contains(states, m.State) {
+			return m, nil
+		}
+		select {
+		case <-ctx.Done():
+			return m, ctx.Err()
+		case <-time.After(2 * time.Second):
+		}
+	}
 }

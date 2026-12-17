@@ -1,6 +1,7 @@
 package jinn
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
@@ -42,6 +43,14 @@ func (e Event) Run() (Run, error) {
 func (e Event) Command() (Command, error) {
 	var c Command
 	return c, json.Unmarshal(e.Data, &c)
+}
+
+// WebhookPublicKeys returns the account's Ed25519 webhook verification keys (whpk_…).
+func (c *Client) WebhookPublicKeys(ctx context.Context) ([]string, error) {
+	var out struct {
+		Keys []string `json:"keys"`
+	}
+	return out.Keys, c.do(ctx, "GET", "/v1/webhooks/public-key", nil, &out)
 }
 
 // VerifyWebhook checks a webhook (Standard Webhooks, v1a, Ed25519) with your

@@ -126,7 +126,7 @@ _, err = c.HeartbeatMachine(ctx, m.ID, jinn.MachineHeartbeatRequest{LeaseID: "tu
 |---|---|
 | `Functions(ctx)` / `Function(ctx, id)` / `CreateFunction(ctx, name, def)` / `Publish(ctx, id, def)` / `DeleteFunction(ctx, id)` | Read, publish and delete functions. Each publish is a new version. |
 | `Machines(ctx)` / `CreateMachine(ctx, req)` / `Machine(ctx, id)` / `UpdateMachine(ctx, id, req)` / `DeleteMachine(ctx, id)` | Manage persistent SSH machines (including persistent `Setup`, `Environment`, `Webhook`, `ExternalReference`, `TimeoutMinutes`). |
-| `StartMachine(ctx, id)` / `StartMachineWith(ctx, id, req)` / `StopMachine(ctx, id)` / `SnapshotMachine(ctx, id)` | Start (with optional per-wake `Environment`/`Webhook`/`ExternalReference`), stop and snapshot machines. |
+| `StartMachine(ctx, id)` / `StartMachineWith(ctx, id, req)` / `StopMachine(ctx, id)` / `WaitMachine(ctx, id, states...)` / `SnapshotMachine(ctx, id)` | Start (with optional per-wake `Environment`/`Webhook`/`ExternalReference`), stop, wait for a target state, and snapshot machines. |
 | `HeartbeatMachine(ctx, id, req)` | Acquire, extend or release an activity lease (`LeaseID`, `TTLSeconds`, `Release`) to keep a running machine awake. |
 | `SSHKeys(ctx)` / `AddSSHKey(ctx, req)` / `DeleteSSHKey(ctx, id)` | Manage authorised account SSH public keys. |
 | `StartRun(ctx, function, RunRequest)` | Start a run. Each call is a new run, unless it repeats `IdempotencyKey` (sent as the `Idempotency-Key` header): then it returns the first run. |
@@ -141,8 +141,9 @@ _, err = c.HeartbeatMachine(ctx, m.ID, jinn.MachineHeartbeatRequest{LeaseID: "tu
 | `CancelCommand(ctx, run, id)` | Cancel a command. |
 | `Exec`, `Put`, `Get`, `Finish` | Send a command of that kind and wait for its result. |
 | `OpenTerminal(ctx, run)` / `OpenTerminalWith(ctx, run, req)` / `OpenMachineTerminal(ctx, machine)` / `OpenMachineTerminalWith(ctx, machine, req)` | Request a single-use 60-second WebSocket terminal ticket (default user `jinn`; `req.User` overrides) (`ticket.URL(rows, cols)`, `EncodeTerminalFrame`, `EncodeResizeFrame`, `DecodeTerminalFrame`). |
+| `RunFiles(ctx, run, req)` / `MachineFiles(ctx, machine, req)` / `OpenFiles*` / `OpenMachineFiles*` | Open a direct SFTP-backed `FilesClient` (`List`, `ListAll`, `Read`, `ReadAll`, `Write`, `WriteBytes`, `Archive`, `Close`) or mint a single-use files ticket for `ssh.usejinn.com/files`. |
 | `Images(ctx)` / `Image(ctx, id)` / `DeleteImage(ctx, id)` | The account's images and Jinn's bases. |
 | `Tools(ctx)` | The standard tools' schemas. |
 | `Upload(ctx, data)` / `UploadFolder(ctx, dir)` | Upload a file, or a folder as a `.tar.gz`. Returns a `file_…` id. |
 | `DownloadOutput(ctx, run, dir)` | Download and unpack a succeeded run's output folder. |
-| `VerifyWebhook(publicKey, header, body, now)` | Check a webhook's signature and read its event. |
+| `WebhookPublicKeys(ctx)` / `VerifyWebhook(publicKey, header, body, now)` | Read the account's webhook signing key(s) and check a webhook's signature. |
